@@ -1,0 +1,131 @@
+{
+  "name": "synvio-addons-vscode-extension",
+  "displayName": "Odoo Addons Wizard",
+  "description": "Wizard to add Odoo addons from a monorepo and manage changes (submodule + sparse checkout)",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.105.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onCommand:synvio.openAddonsPanel",
+    "onCommand:synvio.addAddons",
+    "onCommand:synvio.updateAddons",
+    "onCommand:synvio.refreshAddonsView",
+    "onCommand:addons.showChanges",
+    "onCommand:addons.pushChanges",
+    "onView:synvio.addons"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "synvio",
+          "title": "synvio",
+          "icon": "resources/synvio-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "synvio": [
+        {
+          "id": "synvio.addons",
+          "name": "Addons",
+          "icon": "resources/synvio-icon.svg"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "synvio.openAddonsPanel",
+        "title": "Open Addons Panel"
+      },
+      {
+        "command": "synvio.addAddons",
+        "title": "Add Addons"
+      },
+      {
+        "command": "synvio.updateAddons",
+        "title": "Update Addons"
+      },
+      {
+        "command": "synvio.refreshAddonsView",
+        "title": "Refresh Addons View"
+      },
+      {
+        "command": "addons.showChanges",
+        "title": "Show Addon Changes"
+      },
+      {
+        "command": "addons.pushChanges",
+        "title": "Push Addon Changes"
+      }
+    ],
+    "configuration": {
+      "type": "object",
+      "properties": {
+        "addons.repoUrl": {
+          "type": "string",
+          "default": ""
+        },
+        "addons.submodulePath": {
+          "type": "string",
+          "default": "external/addons"
+        },
+        "addons.customAddonsPath": {
+          "type": "string",
+          "default": "custom_addons"
+        },
+        "addons.addonsYamlPath": {
+          "type": "string",
+          "default": "addons.yaml"
+        },
+        "synvio.githubToken": {
+          "type": "string",
+          "default": "",
+          "description": "GitHub Personal Access Token (repo scope) used to list repos/branches."
+        },
+        "synvio.submoduleParentPath": {
+          "type": "string",
+          "default": "external",
+          "description": "Parent folder where submodules/repos will be added, e.g. external"
+        },
+        "synvio.customAddonsPath": {
+          "type": "string",
+          "default": "custom_addons",
+          "description": "Folder where symlinks/copies to addons are created"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p .",
+    "watch": "tsc -w -p .",
+    "package": "vsce package"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/synvio-ava/synvio_addons_vscode_extension.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/synvio-ava/synvio_addons_vscode_extension/issues"
+  },
+  "homepage": "https://github.com/synvio-ava/synvio_addons_vscode_extension#readme",
+  "dependencies": {
+    "@octokit/rest": "^22.0.1",
+    "js-yaml": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^24.10.0",
+    "@types/vscode": "^1.105.0",
+    "typescript": "^5.9.3"
+  }
+}
