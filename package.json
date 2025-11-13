@@ -2,7 +2,7 @@
   "name": "synvio-addons-vscode-extension",
   "displayName": "Odoo Addons Wizard",
   "description": "Wizard to add Odoo addons from a monorepo and manage changes (submodule + sparse checkout)",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "engines": {
     "vscode": "^1.105.0"
   },
@@ -17,6 +17,7 @@
     "onCommand:synvio.refreshAddonsView",
     "onCommand:addons.showChanges",
     "onCommand:addons.pushChanges",
+    "onCommand:synvio.setupWorkspace",
     "onView:synvio.addons"
   ],
   "contributes": {
@@ -62,6 +63,10 @@
       {
         "command": "addons.pushChanges",
         "title": "Push Addon Changes"
+      },
+      {
+        "command": "synvio.setupWorkspace",
+        "title": "Setup Workspace - Install Extensions & Configure Settings"
       }
     ],
     "configuration": {

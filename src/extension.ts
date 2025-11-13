@@ -42,7 +42,10 @@ export function activate(context: vscode.ExtensionContext) {
       treeProvider.refresh()
     ),
     vscode.commands.registerCommand("addons.showChanges", showAddonChanges),
-    vscode.commands.registerCommand("addons.pushChanges", pushAddonChanges)
+    vscode.commands.registerCommand("addons.pushChanges", pushAddonChanges),
+    vscode.commands.registerCommand("synvio.setupWorkspace", () =>
+      setupWorkspace()
+    )
   );
 
   console.log("synvio extension activated");
@@ -126,6 +129,17 @@ class SynvioTreeProvider implements vscode.TreeDataProvider<TreeItemData> {
           "push-changes"
         )
       );
+      items.push(
+        new TreeItemData(
+          "⚙️ Setup Workspace",
+          vscode.TreeItemCollapsibleState.None,
+          {
+            command: "synvio.setupWorkspace",
+            title: "Setup Workspace",
+          },
+          "setup-workspace"
+        )
+      );
       return Promise.resolve(items);
     }
     return Promise.resolve([]);
@@ -201,6 +215,112 @@ async function getOctokit(): Promise<Octokit> {
       "Geen GitHub-authenticatie beschikbaar. Gebruik VS Code GitHub login of stel synvio.githubToken / GITHUB_TOKEN in."
     );
   return new Octokit({ auth: token });
+}
+
+/* -------------------------
+   Setup Workspace: Install Extensions & Configure Settings
+   ------------------------- */
+async function setupWorkspace() {
+  const recommendedExtensions = [
+    "GitHub.copilot",
+    "GitHub.copilot-chat",
+    "vscode-icons-team.vscode-icons",
+    "usernamehw.errorlens",
+    "eamodio.gitlens",
+    "esbenp.prettier-vscode",
+    "redhat.vscode-xml",
+    "mhutchie.git-graph",
+    "ms-python.black-formatter",
+    "mechatroner.rainbow-csv",
+  ];
+
+  const settingsToApply: Record<string, any> = {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true,
+    "editor.formatOnPaste": true,
+    "diffEditor.ignoreTrimWhitespace": false,
+    "files.autoSave": "afterDelay",
+    "[html]": {
+      "editor.defaultFormatter": "vscode.html-language-features",
+    },
+    "[python]": {
+      "editor.formatOnType": true,
+      "editor.defaultFormatter": "ms-python.black-formatter",
+    },
+    "[xml]": {
+      "editor.defaultFormatter": "redhat.vscode-xml",
+      "editor.formatOnSave": true,
+    },
+    "[json]": {
+      "editor.defaultFormatter": "esbenp.prettier-vscode",
+      "editor.formatOnSave": true,
+    },
+    "[javascript]": {
+      "editor.defaultFormatter": "esbenp.prettier-vscode",
+      "editor.formatOnSave": true,
+    },
+    "[typescript]": {
+      "editor.defaultFormatter": "esbenp.prettier-vscode",
+      "editor.formatOnSave": true,
+    },
+    "xml.format.maxLineWidth": 200,
+    "xml.codeLens.enabled": true,
+    "diffEditor.hideUnchangedRegions.enabled": true,
+    "git.openRepositoryInParentFolders": "never",
+    "git.enableSmartCommit": true,
+    "explorer.confirmDragAndDrop": false,
+    "workbench.startupEditor": "none",
+    "workbench.iconTheme": "vscode-icons",
+  };
+
+  await vscode.window.withProgress(
+    {
+      location: vscode.ProgressLocation.Notification,
+      title: "Synvio Workspace Setup",
+      cancellable: false,
+    },
+    async (progress) => {
+      progress.report({ message: "Extensions worden geïnstalleerd..." });
+
+      // Install extensions
+      let installedCount = 0;
+      for (const extId of recommendedExtensions) {
+        try {
+          await vscode.commands.executeCommand(
+            "workbench.extensions.installExtension",
+            extId
+          );
+          installedCount++;
+          progress.report({
+            message: `Extensions: ${installedCount}/${recommendedExtensions.length}`,
+            increment: (1 / recommendedExtensions.length) * 50,
+          });
+        } catch (e) {
+          console.error(`Failed to install ${extId}:`, e);
+        }
+      }
+
+      progress.report({ message: "Instellingen worden geconfigureerd..." });
+
+      // Apply user-level (global) settings ONLY
+      const config = vscode.workspace.getConfiguration();
+      let appliedSettings = 0;
+      for (const [key, value] of Object.entries(settingsToApply)) {
+        try {
+          await config.update(key, value, vscode.ConfigurationTarget.Global);
+          appliedSettings++;
+        } catch (e) {
+          console.error(`Failed to apply global setting ${key}:`, e);
+        }
+      }
+
+      progress.report({ message: "Setup voltooid!", increment: 50 });
+    }
+  );
+
+  vscode.window.showInformationMessage(
+    "✅ Workspace setup voltooid! Extensions zijn geïnstalleerd en instellingen geconfigureerd."
+  );
 }
 
 /* -------------------------
